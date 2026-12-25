@@ -496,5 +496,96 @@
       container.innerHTML = favItems.map(cardHTML).join("");
     }
 
-    function switchView(name, btn) {
-      document.querySelectorAll(".view").
+        function switchView(name, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + name).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function openProModal() {
+      document.getElementById("proModal").classList.add("open");
+      const msg = document.getElementById("proMessage");
+      if (msg) msg.innerText = "";
+      updateProUI();
+    }
+
+    function closeProModal() {
+      document.getElementById("proModal").classList.remove("open");
+    }
+
+    function activatePro() {
+      const input = document.getElementById("proCodeInput");
+      const msg = document.getElementById("proMessage");
+      const code = input ? input.value.trim().toUpperCase() : "";
+
+      if (validProCodes.includes(code)) {
+        localStorage.setItem("kpss_radar_pro", "true");
+        if (msg) {
+          msg.style.color = "#4ade80";
+          msg.innerText = "Tebrikler! PRO üyeliğiniz aktif edildi.";
+        }
+        updateProUI();
+        renderListings();
+        renderFavs();
+      } else {
+        if (msg) {
+          msg.style.color = "#f87171";
+          msg.innerText = "Geçersiz kod! Lütfen kontrol edip tekrar deneyin.";
+        }
+      }
+    }
+
+    function saveUserField() {
+      const sel = document.getElementById("userFieldSelect");
+      const savedMsg = document.getElementById("fieldSavedMsg");
+      if (sel) localStorage.setItem("kpss_user_field", sel.value);
+      if (savedMsg && sel) savedMsg.innerText = "✓ " + sel.value + " alanı için tercihiniz kaydedildi.";
+    }
+
+    function updateProUI() {
+      const pro = isProActive();
+      const btn = document.getElementById("proBtn");
+      const activateBox = document.getElementById("proActivateBox");
+      const alertBox = document.getElementById("proAlertBox");
+      const sel = document.getElementById("userFieldSelect");
+
+      if (pro) {
+        btn.textContent = "✓ PRO Aktif";
+        btn.classList.add("active");
+        if (activateBox) activateBox.style.display = "none";
+        if (alertBox) alertBox.style.display = "block";
+        if (sel) sel.value = localStorage.getItem("kpss_user_field") || "Tümü";
+      } else {
+        btn.textContent = "★ PRO'ya Geç";
+        btn.classList.remove("active");
+        if (activateBox) activateBox.style.display = "block";
+        if (alertBox) alertBox.style.display = "none";
+      }
+    }
+
+    function saveAlerts() {
+      const prefs = {
+        orta: document.getElementById("alertOrta").checked,
+        on: document.getElementById("alertOn").checked,
+        lisans: document.getElementById("alertLisans").checked,
+        merkezi: document.getElementById("alertMerkezi").checked
+      };
+      localStorage.setItem("kpss_alerts", JSON.stringify(prefs));
+    }
+
+    function loadAlerts() {
+      const prefs = JSON.parse(localStorage.getItem("kpss_alerts") || '{"orta":true,"on":true,"lisans":true,"merkezi":false}');
+      document.getElementById("alertOrta").checked = prefs.orta;
+      document.getElementById("alertOn").checked = prefs.on;
+      document.getElementById("alertLisans").checked = prefs.lisans;
+      document.getElementById("alertMerkezi").checked = prefs.merkezi;
+    }
+
+    updateProUI();
+    loadAlerts();
+    loadListings();
+    
+</script>
+</body>
+</html>
