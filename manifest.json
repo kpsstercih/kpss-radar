@@ -1,16 +1,26 @@
 {
-  "name": "KPSS Radar: Atama & Tercih",
+  "id": "/kpss-radar/",
+  "name": "KPSS Radar",
   "short_name": "KPSS Radar",
-  "start_url": "./kpss_radar.html",
+  "description": "KPSS atama, ÖSYM ve Resmi Gazete ilanlarını anında takip edin.",
+  "start_url": "/kpss-radar/kpss_radar.html",
+  "scope": "/kpss-radar/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#2563eb",
-  "description": "KPSS atama, ÖSYM ve Resmi Gazete ilanlarını anında takip edin.",
   "icons": [
     {
-      "src": "icon-512.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
