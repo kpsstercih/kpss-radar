@@ -496,18 +496,101 @@
     return localStorage.getItem("kpss_radar_pro") === "true";
   }
 
+  function openProModal() {
+    const modal = document.getElementById("proModal");
+    if (modal) modal.style.display = "flex";
+    const msg = document.getElementById("proMessage");
+    if (msg) msg.innerText = "";
+    applyProState();
+  }
+
+  function closeProModal() {
+    const modal = document.getElementById("proModal");
+    if (modal) modal.style.display = "none";
+  }
+
+  function saveUserField() {
+    const sel = document.getElementById("userFieldSelect");
+    const savedMsg = document.getElementById("fieldSavedMsg");
+    if (sel) localStorage.setItem("kpss_user_field", sel.value);
+    if (savedMsg && sel) savedMsg.innerText = "✓ " + sel.value + " alanı için bildirim tercihiniz kaydedildi.";
+  }
+
+  function activatePro() {
+    const input = document.getElementById("proCodeInput");
+    const msg = document.getElementById("proMessage");
+    const code = input ? input.value.trim().toUpperCase() : "";
+
+    if (validProCodes.includes(code)) {
+      localStorage.setItem("kpss_radar_pro", "true");
+      if (msg) {
+        msg.style.color = "#4ade80";
+        msg.innerText = "Tebrikler! PRO üyeliğiniz aktif edildi.";
+      }
+      setTimeout(() => {
+        applyProState();
+        closeProModal();
+      }, 700);
+    } else {
+      if (msg) {
+        msg.style.color = "#f87171";
+        msg.innerText = "Geçersiz kod! Lütfen kontrol edip tekrar deneyin.";
+      }
+    }
+  }
+
   function applyProState() {
     const proActive = isPro();
-    // Bulanık/kilitli alanları yönet
-    document.querySelectorAll(".pro-lock-wrap").forEach(el => {
-      const content = el.querySelector(".pro-target");
-      const badge = el.querySelector(".pro-lock-badge");
-      if (proActive) {
-        if (content) content.classList.remove("pro-blur");
-        if (badge) badge.style.display = "none";
-      } else {
 
+    // 1. Üstteki "PRO'ya Geç" butonunu modal açacak şekilde bağla
+    document.querySelectorAll("button, a").forEach(btn => {
+      const txt = (btn.innerText || "").toLowerCase();
+      if (txt.includes("pro'ya geç") || txt.includes("pro ol") || txt.includes("pro aktif")) {
+        btn.onclick = (e) => {
+          e.preventDefault();
+          openProModal();
+        };
+        if (proActive) btn.innerText = "✓ PRO Aktif";
+      }
+    });
 
+    // 2. "İlana Git" butonlarını ücretsiz kullanıcılara bulanıklaştır ve kilitle
+    document.querySelectorAll("a, button").forEach(el => {
+      const txt = (el.innerText || "").toLowerCase().trim();
+      if (txt === "ilana git" || txt.includes("başvuru")) {
+        if (proActive) {
+          el.classList.remove("pro-blur");
+          el.style.pointerEvents = "auto";
+          el.onclick = null;
+        } else {
+          el.classList.add("pro-blur");
+          el.parentElement.style.cursor = "pointer";
+          el.parentElement.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openProModal();
+          };
+        }
+      }
+    });
+
+    // 3. Modal içi görünümü güncelle
+    const activateBox = document.getElementById("proActivateBox");
+    const alertBox = document.getElementById("proAlertBox");
+    if (proActive) {
+      if (activateBox) activateBox.style.display = "none";
+      if (alertBox) alertBox.style.display = "block";
+    } else {
+      if (activateBox) activateBox.style.display = "block";
+      if (alertBox) alertBox.style.display = "none";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", applyProState);
+  setTimeout(applyProState, 600);
+</script>
+  
+  
 
 </body>
 </html>
