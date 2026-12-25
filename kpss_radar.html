@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPSS Radar: Atama & Tercih</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #243248;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+    /* Üst Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: grid; place-items: center; font-weight: 800; font-size: 14px;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--green); display: flex; align-items: center; gap: 4px; }
+    .dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; display: inline-block; }
+
+    .pro-btn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a; border: none; border-radius: 999px;
+      padding: 7px 14px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .pro-btn.active { background: var(--green); color: #052e16; }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+
+    /* Arama ve Filtre */
+    .search-box {
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 12px 14px; border-radius: 12px;
+      font-size: 14px; margin-bottom: 12px; outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .tab {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .chip-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .chip {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer;
+    }
+    .chip.active { background: rgba(37, 99, 235, 0.2); color: #93c5fd; border-color: var(--primary); }
+
+    /* İlan Kartı */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      transition: transform 0.12s;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .badge-new { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .badge-src { background: rgba(37, 99, 235, 0.22); color: #93c5fd; }
+    .badge-lvl { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+
+    .fav-btn {
+      background: transparent; border: none; font-size: 20px; cursor: pointer;
+      color: var(--muted); line-height: 1;
+    }
+    .fav-btn.saved { color: var(--accent); }
+
+    .card-title { font-size: 15px; font-weight: 700; line-height: 1.35; margin-bottom: 10px; color: var(--text); }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .go-btn {
+      background: var(--primary); color: #fff; text-decoration: none;
+      padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    }
+
+    /* AdMob Reklam Alanı */
+    .ad-box {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px dashed #475569; border-radius: 12px;
+      padding: 12px; text-align: center; margin-bottom: 12px;
+    }
+    .ad-tag { font-size: 10px; color: var(--accent); font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .ad-text { font-size: 13px; color: var(--muted); }
+
+    /* Sekme Görünümleri */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Danışmanlık Kartı */
+    .coach-card {
+      background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
+      border-radius: 16px; padding: 20px; text-align: center; margin-top: 8px;
+    }
+    .coach-card h2 { font-size: 20px; margin-bottom: 8px; }
+    .coach-card p { font-size: 14px; color: #dbeafe; line-height: 1.5; margin-bottom: 16px; }
+    .wa-btn {
+      display: inline-block; background: #22c55e; color: #052e16;
+      font-weight: 800; text-decoration: none; padding: 12px 24px;
+      border-radius: 12px; font-size: 14px;
+    }
+
+    /* Bildirim Ayarları */
+    .setting-row {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .setting-row label { font-size: 14px; font-weight: 600; }
+    .toggle { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; }
+
+    /* Alt Navigasyon */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.96); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 4px;
+    }
+    .nav-item {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px;
+    }
+    .nav-item span.ico { font-size: 18px; }
+    .nav-item.active { color: #60a5fa; }
+
+    /* Modal */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      z-index: 100; place-items: center; padding: 16px;
+    }
+    .modal-bg.open { display: grid; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px; max-width: 380px; width: 100%; text-align: center;
+    }
+    .modal h3 { font-size: 20px; margin-bottom: 8px; color: var(--accent); }
+    .modal ul { text-align: left; margin: 14px 0 18px 18px; font-size: 14px; line-height: 1.7; color: #e2e8f0; }
+    .modal-buy {
+      width: 100%; background: var(--accent); color: #0f172a; border: none;
+      padding: 12px; border-radius: 10px; font-weight: 800; font-size: 15px; cursor: pointer; margin-bottom: 8px;
+    }
+    .modal-close {
+      width: 100%; background: transparent; color: var(--muted); border: 1px solid var(--border);
+      padding: 10px; border-radius: 10px; font-size: 13px; cursor: pointer;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 40px 16px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- Üst Başlık -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">KPSS</div>
+      <div>
+        <div class="brand-title">KPSS Radar</div>
+        <div class="brand-sub"><span class="dot"></span> Canlı İlan Akışı</div>
+      </div>
+    </div>
+    <button id="proBtn" class="pro-btn" onclick="openProModal()">★ PRO'ya Geç</button>
+  </header>
+
+  <main class="container">
+    <!-- 1. İLANLAR SEKMESİ -->
+    <section id="view-home" class="view active">
+      <input type="text" id="searchInput" class="search-box" placeholder="Kurum, ünvan veya ilan ara..." oninput="renderListings()" />
+
+      <div class="tabs" id="levelTabs">
+        <button class="tab active" onclick="setLevel('Tümü', this)">Tümü</button>
+        <button class="tab" onclick="setLevel('Ortaöğretim', this)">Ortaöğretim</button>
+        <button class="tab" onclick="setLevel('Ön Lisans', this)">Ön Lisans</button>
+        <button class="tab" onclick="setLevel('Lisans', this)">Lisans</button>
+      </div>
+
+      <div class="chip-row">
+        <button class="chip" id="onlyNewChip" onclick="toggleChip('new')">🔥 Sadece Yeni</button>
+        <button class="chip" id="noInterviewChip" onclick="toggleChip('osym')">🏛 Sadece ÖSYM</button>
+      </div>
+
+      <div id="listings"></div>
+    </section>
+
+    <!-- 2. FAVORİLER SEKMESİ -->
+    <section id="view-favs" class="view">
+      <h2 style="font-size:18px; margin-bottom:12px;">Kaydedilen İlanlar</h2>
+      <div id="favListings"></div>
+    </section>
+
+    <!-- 3. ALARMLAR SEKMESİ -->
+    <section id="view-alerts" class="view">
+      <h2 style="font-size:18px; margin-bottom:12px;">Anlık Bildirim Ayarları</h2>
+      <div class="setting-row">
+        <label>Ortaöğretim (Lise) İlanları</label>
+        <input type="checkbox" class="toggle" id="alertOrta" onchange="saveAlerts()" />
+      </div>
+      <div class="setting-row">
+        <label>Ön Lisans İlanları</label>
+        <input type="checkbox" class="toggle" id="alertOn" onchange="saveAlerts()" />
+      </div>
+      <div class="setting-row">
+        <label>Lisans İlanları</label>
+        <input type="checkbox" class="toggle" id="alertLisans" onchange="saveAlerts()" />
+      </div>
+      <div class="setting-row">
+        <label>Sadece Mülakatsız Merkezi Atamalar (PRO)</label>
+        <input type="checkbox" class="toggle" id="alertMerkezi" onchange="saveAlerts()" />
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-top:8px;">
+        Not: Bu uygulama herhangi bir resmi devlet kurumu tarafından işletilmemektedir. İlanlar ÖSYM ve Resmi Gazete'den derlenir.
+      </p>
+    </section>
+
+    <!-- 4. DANIŞMANLIK SEKMESİ -->
+    <section id="view-coach" class="view">
+      <div class="coach-card">
+        <h2>cekakocluk Tercih Danışmanlığı</h2>
+        <p>Puanını boşa harcama! Ortaöğretim, Ön Lisans ve Lisans tercihlerinde kadro analizi ve birebir liste hazırlığı için hemen ulaş.</p>
+        <a class="wa-btn" href="https://wa.me/905000000000?text=Merhaba,%20KPSS%20Radar%20uygulamasindan%20geliyorum.%20Tercih%20danismanligi%20hakkinda%20bilgi%20almak%20istiyorum." target="_blank">
+          WhatsApp'tan Bilgi Al
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Alt Menü -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchView('home', this)"><span class="ico">📡</span>İlanlar</button>
+    <button class="nav-item" onclick="switchView('favs', this)"><span class="ico">⭐</span>Favoriler</button>
+    <button class="nav-item" onclick="switchView('alerts', this)"><span class="ico">🔔</span>Alarmlar</button>
+    <button class="nav-item" onclick="switchView('coach', this)"><span class="ico">🎯</span>Danışmanlık</button>
+  </nav>
+
+  <!-- PRO Modal -->
+  <div class="modal-bg" id="proModal">
+    <div class="modal">
+      <h3>KPSS Radar PRO</h3>
+      <p style="font-size:13px; color:var(--muted);">Atamayı ilk sen öğren, reklamsız takip et.</p>
+      <ul>
+        <li>Sıfır reklam (Banner ve geçiş reklamları kalkar)</li>
+        <li>Bölümüne özel anında bildirim alarmı</li>
+        <li>Merkezi atama ve mülakatsız kadro filtresi</li>
+      </ul>
+      <button class="modal-buy" onclick="activatePro()">PRO'yu Aktifleştir (49,99 TL/ay)</button>
+      <button class="modal-close" onclick="closeProModal()">Kapat</button>
+    </div>
+  </div>
+
+  <script>
+    // Örnek yedek ilanlar (ilanlar.json henüz oluşmadıysa görünür)
+    const FALLBACK_LISTINGS = [
+      {
+        id: "demo1",
+        title: "2026/2 KPSS Bazı Kamu Kurum ve Kuruluşlarının Kadro ve Pozisyonlarına Yerleştirme Duyurusu",
+        source: "ÖSYM",
+        levels: ["Ortaöğretim", "Ön Lisans", "Lisans"],
+        url: "https://www.osym.gov.tr",
+        found_at: "Bugün",
+        is_new: true
+      },
+      {
+        id: "demo2",
+        title: "Sağlık Bakanlığı Sözleşmeli Personel Alım İlanı (Lise, Ön Lisans, Lisans)",
+        source: "Resmi Gazete",
+        levels: ["Ortaöğretim", "Ön Lisans", "Lisans"],
+        url: "https://www.resmigazete.gov.tr",
+        found_at: "Dün",
+        is_new: true
+      },
+      {
+        id: "demo3",
+        title: "Adalet Bakanlığı Zabıt Katibi ve Mübaşir Alımı Duyurusu",
+        source: "Resmi Gazete",
+        levels: ["Ortaöğretim", "Ön Lisans"],
+        url: "https://www.resmigazete.gov.tr",
+        found_at: "2 gün önce",
+        is_new: false
+      }
+    ];
+
+    let allListings = [];
+    let currentLevel = "Tümü";
+    let onlyNew = false;
+    let onlyOsym = false;
+    let favs = JSON.parse(localStorage.getItem("kpss_favs") || "[]");
+    let isPro = localStorage.getItem("kpss_is_pro") === "true";
+
+    async function loadListings() {
+      try {
+        const res = await fetch("./ilanlar.json?t=" + Date.now());
+        if (!res.ok) throw new Error("Dosya bulunamadı");
+        const data = await res.json();
+        allListings = Array.isArray(data) && data.length > 0 ? data : FALLBACK_LISTINGS;
+      } catch (e) {
+        allListings = FALLBACK_LISTINGS;
+      }
+      renderListings();
+      renderFavs();
+    }
+
+    function setLevel(level, btn) {
+      currentLevel = level;
+      document.querySelectorAll("#levelTabs .tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      renderListings();
+    }
+
+    function toggleChip(type) {
+      if (type === "new") {
+        onlyNew = !onlyNew;
+        document.getElementById("onlyNewChip").classList.toggle("active", onlyNew);
+      } else if (type === "osym") {
+        onlyOsym = !onlyOsym;
+        document.getElementById("noInterviewChip").classList.toggle("active", onlyOsym);
+      }
+      renderListings();
+    }
+
+    function toggleFav(id) {
+      if (favs.includes(id)) favs = favs.filter(x => x !== id);
+      else favs.push(id);
+      localStorage.setItem("kpss_favs", JSON.stringify(favs));
+      renderListings();
+      renderFavs();
+    }
+
+    function cardHTML(item) {
+      const saved = favs.includes(item.id);
+      const levels = (item.levels || ["Tümü"]).map(l => `<span class="badge badge-lvl">${l}</span>`).join("");
+      return `
+        <article class="card">
+          <div class="card-top">
+            <div class="badges">
+              ${item.is_new ? '<span class="badge badge-new">YENİ</span>' : ''}
+              <span class="badge badge-src">${item.source || 'Duyuru'}</span>
+              ${levels}
+            </div>
+            <button class="fav-btn ${saved ? 'saved' : ''}" onclick="toggleFav('${item.id}')" title="Favoriye Ekle">
+              ${saved ? '★' : '☆'}
+            </button>
+          </div>
+          <h3 class="card-title">${item.title}</h3>
+          <div class="card-meta">
+            <span>🕒 ${item.found_at || 'Güncel'}</span>
+            <a class="go-btn" href="${item.url}" target="_blank" rel="noopener">İlana Git</a>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderListings() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const filtered = allListings.filter(item => {
+        const matchText = !q || item.title.toLowerCase().includes(q) || (item.source || "").toLowerCase().includes(q);
+        const matchLevel = currentLevel === "Tümü" || (item.levels || []).includes(currentLevel) || (item.levels || []).includes("Tümü");
+        const matchNew = !onlyNew || item.is_new;
+        const matchOsym = !onlyOsym || item.source === "ÖSYM";
+        return matchText && matchLevel && matchNew && matchOsym;
+      });
+
+      const container = document.getElementById("listings");
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty">Aradığınız kriterde ilan bulunamadı.</div>';
+        return;
+      }
+
+      let html = "";
+      filtered.forEach((item, idx) => {
+        html += cardHTML(item);
+        if (!isPro && idx === 1) {
+          html += `
+            <div class="ad-box">
+              <div class="ad-tag">REKLAM (ADMOB ALANI)</div>
+              <div class="ad-text">PRO'ya geçerek reklamları kaldırabilir ve anlık bölüm alarmı açabilirsiniz.</div>
+            </div>
+          `;
+        }
+      });
+      container.innerHTML = html;
+    }
+
+    function renderFavs() {
+      const favItems = allListings.filter(x => favs.includes(x.id));
+      const container = document.getElementById("favListings");
+      if (favItems.length === 0) {
+        container.innerHTML = '<div class="empty">Henüz favori ilan kaydetmediniz. İlanların sağ üstündeki ☆ simgesine dokunun.</div>';
+        return;
+      }
+      container.innerHTML = favItems.map(cardHTML).join("");
+    }
+
+    function switchView(name, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + name).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function openProModal() {
+      document.getElementById("proModal").classList.add("open");
+    }
+    function closeProModal() {
+      document.getElementById("proModal").classList.remove("open");
+    }
+    function activatePro() {
+      isPro = true;
+      localStorage.setItem("kpss_is_pro", "true");
+      updateProBtn();
+      renderListings();
+      closeProModal();
+    }
+    function updateProBtn() {
+      const btn = document.getElementById("proBtn");
+      if (isPro) {
+        btn.textContent = "✓ PRO Aktif";
+        btn.classList.add("active");
+      }
+    }
+
+    function saveAlerts() {
+      const prefs = {
+        orta: document.getElementById("alertOrta").checked,
+        on: document.getElementById("alertOn").checked,
+        lisans: document.getElementById("alertLisans").checked,
+        merkezi: document.getElementById("alertMerkezi").checked
+      };
+      localStorage.setItem("kpss_alerts", JSON.stringify(prefs));
+    }
+    function loadAlerts() {
+      const prefs = JSON.parse(localStorage.getItem("kpss_alerts") || '{"orta":true,"on":true,"lisans":true,"merkezi":false}');
+      document.getElementById("alertOrta").checked = prefs.orta;
+      document.getElementById("alertOn").checked = prefs.on;
+      document.getElementById("alertLisans").checked = prefs.lisans;
+      document.getElementById("alertMerkezi").checked = prefs.merkezi;
+    }
+
+    updateProBtn();
+    loadAlerts();
+    loadListings();
+  </script>
+</body>
+</html>
