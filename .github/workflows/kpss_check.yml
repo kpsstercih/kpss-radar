@@ -1,0 +1,26 @@
+name: KPSS Ilan Kontrol
+
+on:
+  schedule:
+    - cron: '*/30 * * * *' # Her 30 dakikada bir çalışır
+  workflow_dispatch: # İstersen manuel de tetikleyebilirsin
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python kpss_bot.py
+      - name: Guncel ilanlar.json dosyasini kaydet
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add ilanlar.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Yeni KPSS ilanı eklendi" && git push)
+          
