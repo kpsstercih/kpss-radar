@@ -453,36 +453,89 @@
     loadListings();
   </script>
 <!-- PRO Üyelik Modal (Açılır Pencere) -->
-<div id="proModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.85); z-index:9999; align-items:center; justify-content:center; padding:16px;">
-  <div style="background:#1e293b; color:#f8fafc; border:1px solid #334155; border-radius:16px; max-width:400px; width:100%; padding:24px; text-align:center; font-family:sans-serif; box-shadow:0 20px 25px -5px rgba(0,0,0,0.5);">
-    <h2 style="margin:0 0 8px; font-size:20px; color:#38bdf8;">🚀 KPSS Radar PRO</h2>
-    <p style="margin:0 0 18px; font-size:14px; color:#cbd5e1; line-height:1.5;">
-      Reklamsız kullanım, özel bölüm filtreleri ve anlık duyurular için PRO kodunuzu girin veya Telegram'dan hemen edinin.
+<div id="proModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.88); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#1e293b; color:#f8fafc; border:1px solid #334155; border-radius:16px; max-width:420px; width:100%; padding:24px; text-align:left; font-family:sans-serif; box-shadow:0 20px 25px -5px rgba(0,0,0,0.5); max-height:90vh; overflow-y:auto;">
+    <h2 style="margin:0 0 6px; font-size:21px; color:#38bdf8; text-align:center;">🚀 KPSS Radar PRO</h2>
+    <p style="margin:0 0 14px; font-size:13px; color:#94a3b8; text-align:center;">
+      Tüm kilitli alanları açmak ve ilanları kaçırmamak için PRO'ya geçin.
     </p>
 
-    <!-- Kod Giriş Alanı -->
-    <input type="text" id="proCodeInput" placeholder="PRO Erişim Kodunuz" style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; font-size:15px; margin-bottom:10px; text-align:center; text-transform:uppercase;">
-    <button onclick="activatePro()" style="width:100%; padding:12px; border:none; border-radius:10px; background:#2563eb; color:#fff; font-weight:bold; font-size:15px; cursor:pointer; margin-bottom:12px;">
-      Kodu Doğrula ve Aç
-    </button>
+    <!-- PRO Ayrıcalıkları Listesi -->
+    <div style="background:#0f172a; border:1px solid #334155; border-radius:12px; padding:14px; margin-bottom:16px;">
+      <div style="font-size:13px; font-weight:bold; color:#f8fafc; margin-bottom:8px;">✨ PRO ile Neler Açılır?</div>
+      <ul style="margin:0; padding-left:18px; font-size:13px; color:#cbd5e1; line-height:1.7;">
+        <li><strong>Bulanık/Kilitli Alanları Aç:</strong> Tüm ilan detayları, taban puan ve başvuru şartlarını net gör.</li>
+        <li><strong>Alanına Özel Bildirimler:</strong> Kendi bölümünle (Ortaöğretim, Önlisans, Lisans) ilgili yeni alımlarda anlık uyarı al.</li>
+        <li><strong>Reklamsız Deneyim:</strong> Sitede hiçbir reklam ve kesinti olmadan hızlı kullanım.</li>
+        <li><strong>Özel Filtreler:</strong> Mülakatsız alım ve merkezi atama ilanlarına tek tıkla erişim.</li>
+      </ul>
+    </div>
 
-    <div id="proMessage" style="font-size:13px; margin-bottom:14px; min-height:18px;"></div>
+    <!-- Alanına Özel Bildirim Ayarı (Sadece PRO aktifse kullanılır) -->
+    <div id="proAlertBox" style="display:none; background:#0f172a; border:1px solid #22c55e; border-radius:12px; padding:14px; margin-bottom:14px;">
+      <div style="font-size:13px; font-weight:bold; color:#4ade80; margin-bottom:6px;">🔔 Alanına Özel Bildirim Aktif</div>
+      <select id="userFieldSelect" onchange="saveUserField()" style="width:100%; padding:10px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:13px;">
+        <option value="Tümü">Tüm İlanları Bildir</option>
+        <option value="Ortaöğretim">Ortaöğretim (Lise)</option>
+        <option value="Önlisans">Önlisans</option>
+        <option value="Lisans">Lisans</option>
+        <option value="Sağlık">Sağlık / Tekniker</option>
+        <option value="Mühendislik">Mühendislik / Mimarlık</option>
+      </select>
+      <div id="fieldSavedMsg" style="font-size:12px; color:#4ade80; margin-top:6px;"></div>
+    </div>
 
-    <hr style="border:none; border-top:1px solid #334155; margin:14px 0;">
+    <!-- Kod Giriş Alanı (PRO değilse görünür) -->
+    <div id="proActivateBox">
+      <input type="text" id="proCodeInput" placeholder="PRO Erişim Kodunuz" style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; font-size:15px; margin-bottom:10px; text-align:center; text-transform:uppercase;">
+      <button onclick="activatePro()" style="width:100%; padding:12px; border:none; border-radius:10px; background:#2563eb; color:#fff; font-weight:bold; font-size:15px; cursor:pointer; margin-bottom:10px;">
+        Kodu Doğrula ve Aç
+      </button>
+      <div id="proMessage" style="font-size:13px; margin-bottom:12px; text-align:center; min-height:18px;"></div>
 
-    <p style="margin:0 0 10px; font-size:13px; color:#94a3b8;">Kodunuz yok mu?</p>
-    <a href="https://t.me/Erdemhnkr" target="_blank" style="display:block; padding:12px; border-radius:10px; background:#0088cc; color:#fff; text-decoration:none; font-weight:bold; font-size:15px; margin-bottom:8px;">
-      Telegram'dan PRO Kod Al
-    </a>
+      <hr style="border:none; border-top:1px solid #334155; margin:12px 0;">
+      <p style="margin:0 0 8px; font-size:12px; color:#94a3b8; text-align:center;">Kodunuz yok mu? Hemen edinin:</p>
+      <a href="https://t.me/Erdemhnkr" target="_blank" style="display:block; text-align:center; padding:12px; border-radius:10px; background:#0088cc; color:#fff; text-decoration:none; font-weight:bold; font-size:14px;">
+        Telegram'dan PRO Kod Al
+      </a>
+    </div>
 
-    <button onclick="closeProModal()" style="background:transparent; border:none; color:#94a3b8; font-size:13px; margin-top:8px; cursor:pointer;">
+    <button onclick="closeProModal()" style="width:100%; background:transparent; border:none; color:#94a3b8; font-size:13px; margin-top:12px; cursor:pointer; text-align:center;">
       Kapat
     </button>
   </div>
 </div>
 
+<!-- Bulanıklaştırma Stili -->
+<style>
+  .pro-blur {
+    position: relative;
+    filter: blur(5px);
+    user-select: none;
+    pointer-events: none;
+  }
+  .pro-lock-wrap {
+    position: relative;
+    cursor: pointer;
+  }
+  .pro-lock-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(15, 23, 42, 0.9);
+    color: #38bdf8;
+    border: 1px solid #38bdf8;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+    z-index: 10;
+    white-space: nowrap;
+  }
+</style>
+
 <script>
-  // Dağıtacağın geçerli PRO kodları (istediğin kadar ekleyebilirsin)
   const validProCodes = [
     "KPSS-VIP-101",
     "KPSS-VIP-102",
@@ -492,17 +545,57 @@
     "CEKA2026"
   ];
 
-  function openProModal() {
-    if (localStorage.getItem("kpss_radar_pro") === "true") {
-      alert("Zaten KPSS Radar PRO üyesisiniz! 🎉");
-      return;
+  function isPro() {
+    return localStorage.getItem("kpss_radar_pro") === "true";
+  }
+
+  function applyProState() {
+    const proActive = isPro();
+    // Bulanık/kilitli alanları yönet
+    document.querySelectorAll(".pro-lock-wrap").forEach(el => {
+      const content = el.querySelector(".pro-target");
+      const badge = el.querySelector(".pro-lock-badge");
+      if (proActive) {
+        if (content) content.classList.remove("pro-blur");
+        if (badge) badge.style.display = "none";
+      } else {
+        if (content) content.classList.add("pro-blur");
+        if (badge) badge.style.display = "block";
+        el.onclick = () => openProModal();
+      }
+    });
+
+    // Modal içi görünüm
+    const activateBox = document.getElementById("proActivateBox");
+    const alertBox = document.getElementById("proAlertBox");
+    if (proActive) {
+      if (activateBox) activateBox.style.display = "none";
+      if (alertBox) alertBox.style.display = "block";
+      const savedField = localStorage.getItem("kpss_user_field") || "Tümü";
+      const sel = document.getElementById("userFieldSelect");
+      if (sel) sel.value = savedField;
+    } else {
+      if (activateBox) activateBox.style.display = "block";
+      if (alertBox) alertBox.style.display = "none";
     }
+  }
+
+  function openProModal() {
+    applyProState();
     document.getElementById("proModal").style.display = "flex";
-    document.getElementById("proMessage").innerText = "";
+    const msg = document.getElementById("proMessage");
+    if (msg) msg.innerText = "";
   }
 
   function closeProModal() {
     document.getElementById("proModal").style.display = "none";
+  }
+
+  function saveUserField() {
+    const field = document.getElementById("userFieldSelect").value;
+    localStorage.setItem("kpss_user_field", field);
+    const savedMsg = document.getElementById("fieldSavedMsg");
+    if (savedMsg) savedMsg.innerText = "✓ " + field + " alanı için bildirim tercihiniz kaydedildi.";
   }
 
   function activatePro() {
@@ -512,16 +605,21 @@
     if (validProCodes.includes(code)) {
       localStorage.setItem("kpss_radar_pro", "true");
       msg.style.color = "#4ade80";
-      msg.innerText = "Tebrikler! PRO üyeliğiniz aktif edildi. Sayfa yenileniyor...";
+      msg.innerText = "Tebrikler! PRO üyeliğiniz aktif edildi.";
       setTimeout(() => {
+        applyProState();
         closeProModal();
-        location.reload();
-      }, 1200);
+      }, 900);
     } else {
       msg.style.color = "#f87171";
       msg.innerText = "Geçersiz kod! Lütfen kontrol edip tekrar deneyin.";
     }
   }
+
+  // Sayfa açıldığında kilitleri otomatik uygula
+  document.addEventListener("DOMContentLoaded", applyProState);
+</script>
+
 </script>
 </body>
 </html>
