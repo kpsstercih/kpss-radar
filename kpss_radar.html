@@ -101,6 +101,33 @@
     .go-btn {
       background: var(--primary); color: #fff; text-decoration: none;
       padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      display: inline-block;
+    }
+
+    /* Bulanıklaştırma & Kilit */
+    .pro-lock-wrap {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+    }
+    .pro-blur {
+      filter: blur(4px);
+      user-select: none;
+      pointer-events: none;
+    }
+    .pro-lock-badge {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #f59e0b;
+      border: 1px solid #f59e0b;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
     }
 
     /* AdMob Reklam Alanı */
@@ -154,19 +181,32 @@
 
     /* Modal */
     .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
       z-index: 100; place-items: center; padding: 16px;
     }
     .modal-bg.open { display: grid; }
     .modal {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 22px; max-width: 380px; width: 100%; text-align: center;
+      border-radius: 16px; padding: 22px; max-width: 390px; width: 100%; text-align: center;
     }
-    .modal h3 { font-size: 20px; margin-bottom: 8px; color: var(--accent); }
-    .modal ul { text-align: left; margin: 14px 0 18px 18px; font-size: 14px; line-height: 1.7; color: #e2e8f0; }
+    .modal h3 { font-size: 20px; margin-bottom: 6px; color: var(--accent); }
+    .modal ul { text-align: left; margin: 12px 0 16px 18px; font-size: 13px; line-height: 1.65; color: #e2e8f0; }
+    .modal-input {
+      width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px; text-align: center;
+      margin-bottom: 10px; outline: none;
+    }
+    .modal-select {
+      width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px; margin-bottom: 10px;
+    }
     .modal-buy {
       width: 100%; background: var(--accent); color: #0f172a; border: none;
-      padding: 12px; border-radius: 10px; font-weight: 800; font-size: 15px; cursor: pointer; margin-bottom: 8px;
+      padding: 12px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; margin-bottom: 8px;
+    }
+    .modal-tg {
+      display: block; width: 100%; background: #0088cc; color: #fff; text-decoration: none;
+      padding: 10px; border-radius: 10px; font-weight: 700; font-size: 13px; margin-bottom: 10px;
     }
     .modal-close {
       width: 100%; background: transparent; color: var(--muted); border: 1px solid var(--border);
@@ -259,9 +299,40 @@
     <button class="nav-item" onclick="switchView('coach', this)"><span class="ico">🎯</span>Danışmanlık</button>
   </nav>
 
+  <!-- PRO Modal Penceresi -->
+  <div id="proModal" class="modal-bg">
+    <div class="modal">
+      <h3>★ KPSS Radar PRO</h3>
+      <ul>
+        <li>🔒 Tüm <b>İlana Git</b> ve başvuru linklerinin kilidini aç</li>
+        <li>🚫 Reklamsız, kesintisiz ilan takibi</li>
+        <li>🔔 Kendi alanına özel (Lise / Ön Lisans / Lisans) bildirim tercihi</li>
+        <li>⚡ ÖSYM ve Resmi Gazete alımlarında öncelikli erişim</li>
+      </ul>
+
+      <div id="proActivateBox">
+        <a class="modal-tg" href="https://t.me/cekakocluk" target="_blank">Telegram'dan PRO Kod Al</a>
+        <input type="text" id="proCodeInput" class="modal-input" placeholder="PRO Erişim Kodunuzu Girin" />
+        <button class="modal-buy" onclick="activatePro()">PRO'yu Aktif Et</button>
+        <p id="proMessage" style="font-size:12px; min-height:18px; margin-bottom:8px;"></p>
+      </div>
+
+      <div id="proAlertBox" style="display:none; text-align:left; margin-bottom:10px;">
+        <p style="font-size:13px; color:#4ade80; font-weight:700; margin-bottom:8px; text-align:center;">✓ PRO Üyeliğiniz Aktif</p>
+        <select id="userFieldSelect" class="modal-select" onchange="saveUserField()">
+          <option value="Tümü">Tüm Alanlar</option>
+          <option value="Ortaöğretim">Ortaöğretim (Lise)</option>
+          <option value="Ön Lisans">Ön Lisans</option>
+          <option value="Lisans">Lisans</option>
+        </select>
+        <p id="fieldSavedMsg" style="font-size:12px; color:#93c5fd; text-align:center; min-height:16px;"></p>
+      </div>
+
+      <button class="modal-close" onclick="closeProModal()">Kapat</button>
+    </div>
+  </div>
 
   <script>
-    // Örnek yedek ilanlar (ilanlar.json henüz oluşmadıysa görünür)
     const FALLBACK_LISTINGS = [
       {
         id: "demo1",
@@ -292,12 +363,24 @@
       }
     ];
 
+    const validProCodes = [
+      "KPSS-VIP-101",
+      "KPSS-VIP-102",
+      "KPSS-VIP-103",
+      "KPSS-VIP-104",
+      "KPSS-VIP-105",
+      "CEKA2026"
+    ];
+
     let allListings = [];
     let currentLevel = "Tümü";
     let onlyNew = false;
     let onlyOsym = false;
     let favs = JSON.parse(localStorage.getItem("kpss_favs") || "[]");
-    let isPro = localStorage.getItem("kpss_is_pro") === "true";
+
+    function isProActive() {
+      return localStorage.getItem("kpss_radar_pro") === "true";
+    }
 
     async function loadListings() {
       try {
@@ -340,7 +423,16 @@
 
     function cardHTML(item) {
       const saved = favs.includes(item.id);
+      const pro = isProActive();
       const levels = (item.levels || ["Tümü"]).map(l => `<span class="badge badge-lvl">${l}</span>`).join("");
+
+      const actionBtn = pro
+        ? `<a class="go-btn" href="${item.url}" target="_blank" rel="noopener">İlana Git</a>`
+        : `<span class="pro-lock-wrap" onclick="openProModal()">
+             <span class="go-btn pro-blur">İlana Git</span>
+             <span class="pro-lock-badge">🔒 PRO</span>
+           </span>`;
+
       return `
         <article class="card">
           <div class="card-top">
@@ -356,7 +448,7 @@
           <h3 class="card-title">${item.title}</h3>
           <div class="card-meta">
             <span>🕒 ${item.found_at || 'Güncel'}</span>
-            <a class="go-btn" href="${item.url}" target="_blank" rel="noopener">İlana Git</a>
+            ${actionBtn}
           </div>
         </article>
       `;
@@ -378,14 +470,15 @@
         return;
       }
 
+      const pro = isProActive();
       let html = "";
       filtered.forEach((item, idx) => {
         html += cardHTML(item);
-        if (!isPro && idx === 1) {
+        if (!pro && idx === 1) {
           html += `
             <div class="ad-box">
               <div class="ad-tag">REKLAM (ADMOB ALANI)</div>
-              <div class="ad-text">PRO'ya geçerek reklamları kaldırabilir ve anlık bölüm alarmı açabilirsiniz.</div>
+              <div class="ad-text">PRO'ya geçerek reklamları kaldırabilir ve tüm ilan linklerinin kilidini açabilirsiniz.</div>
             </div>
           `;
         }
@@ -404,193 +497,4 @@
     }
 
     function switchView(name, btn) {
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById("view-" + name).classList.add("active");
-      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-      btn.classList.add("active");
-    }
-
-    function openProModal() {
-      document.getElementById("proModal").classList.add("open");
-    }
-    function closeProModal() {
-      document.getElementById("proModal").classList.remove("open");
-    }
-    function activatePro() {
-      isPro = true;
-      localStorage.setItem("kpss_is_pro", "true");
-      updateProBtn();
-      renderListings();
-      closeProModal();
-    }
-    function updateProBtn() {
-      const btn = document.getElementById("proBtn");
-      if (isPro) {
-        btn.textContent = "✓ PRO Aktif";
-        btn.classList.add("active");
-      }
-    }
-
-    function saveAlerts() {
-      const prefs = {
-        orta: document.getElementById("alertOrta").checked,
-        on: document.getElementById("alertOn").checked,
-        lisans: document.getElementById("alertLisans").checked,
-        merkezi: document.getElementById("alertMerkezi").checked
-      };
-      localStorage.setItem("kpss_alerts", JSON.stringify(prefs));
-    }
-    function loadAlerts() {
-      const prefs = JSON.parse(localStorage.getItem("kpss_alerts") || '{"orta":true,"on":true,"lisans":true,"merkezi":false}');
-      document.getElementById("alertOrta").checked = prefs.orta;
-      document.getElementById("alertOn").checked = prefs.on;
-      document.getElementById("alertLisans").checked = prefs.lisans;
-      document.getElementById("alertMerkezi").checked = prefs.merkezi;
-    }
-
-    updateProBtn();
-    loadAlerts();
-    loadListings();
-  </script>
-<style>
-  
-
-  .pro-blur {
-    position: relative;
-    filter: blur(5px);
-    user-select: none;
-    pointer-events: none;
-  }
-  .pro-lock-wrap {
-    position: relative;
-    cursor: pointer;
-  }
-  .pro-lock-badge {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba(15, 23, 42, 0.9);
-    color: #38bdf8;
-    border: 1px solid #38bdf8;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: bold;
-    z-index: 10;
-    white-space: nowrap;
-  }
-</style>
-
-<script>
-  const validProCodes = [
-    "KPSS-VIP-101",
-    "KPSS-VIP-102",
-    "KPSS-VIP-103",
-    "KPSS-VIP-104",
-    "KPSS-VIP-105",
-    "CEKA2026"
-  ];
-
-  function isPro() {
-    return localStorage.getItem("kpss_radar_pro") === "true";
-  }
-
-  function openProModal() {
-    const modal = document.getElementById("proModal");
-    if (modal) modal.style.display = "flex";
-    const msg = document.getElementById("proMessage");
-    if (msg) msg.innerText = "";
-    applyProState();
-  }
-
-  function closeProModal() {
-    const modal = document.getElementById("proModal");
-    if (modal) modal.style.display = "none";
-  }
-
-  function saveUserField() {
-    const sel = document.getElementById("userFieldSelect");
-    const savedMsg = document.getElementById("fieldSavedMsg");
-    if (sel) localStorage.setItem("kpss_user_field", sel.value);
-    if (savedMsg && sel) savedMsg.innerText = "✓ " + sel.value + " alanı için bildirim tercihiniz kaydedildi.";
-  }
-
-  function activatePro() {
-    const input = document.getElementById("proCodeInput");
-    const msg = document.getElementById("proMessage");
-    const code = input ? input.value.trim().toUpperCase() : "";
-
-    if (validProCodes.includes(code)) {
-      localStorage.setItem("kpss_radar_pro", "true");
-      if (msg) {
-        msg.style.color = "#4ade80";
-        msg.innerText = "Tebrikler! PRO üyeliğiniz aktif edildi.";
-      }
-      setTimeout(() => {
-        applyProState();
-        closeProModal();
-      }, 700);
-    } else {
-      if (msg) {
-        msg.style.color = "#f87171";
-        msg.innerText = "Geçersiz kod! Lütfen kontrol edip tekrar deneyin.";
-      }
-    }
-  }
-
-  function applyProState() {
-    const proActive = isPro();
-
-    // 1. Üstteki "PRO'ya Geç" butonunu modal açacak şekilde bağla
-    document.querySelectorAll("button, a").forEach(btn => {
-      const txt = (btn.innerText || "").toLowerCase();
-      if (txt.includes("pro'ya geç") || txt.includes("pro ol") || txt.includes("pro aktif")) {
-        btn.onclick = (e) => {
-          e.preventDefault();
-          openProModal();
-        };
-        if (proActive) btn.innerText = "✓ PRO Aktif";
-      }
-    });
-
-    // 2. "İlana Git" butonlarını ücretsiz kullanıcılara bulanıklaştır ve kilitle
-    document.querySelectorAll("a, button").forEach(el => {
-      const txt = (el.innerText || "").toLowerCase().trim();
-      if (txt === "ilana git" || txt.includes("başvuru")) {
-        if (proActive) {
-          el.classList.remove("pro-blur");
-          el.style.pointerEvents = "auto";
-          el.onclick = null;
-        } else {
-          el.classList.add("pro-blur");
-          el.parentElement.style.cursor = "pointer";
-          el.parentElement.onclick = (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            openProModal();
-          };
-        }
-      }
-    });
-
-    // 3. Modal içi görünümü güncelle
-    const activateBox = document.getElementById("proActivateBox");
-    const alertBox = document.getElementById("proAlertBox");
-    if (proActive) {
-      if (activateBox) activateBox.style.display = "none";
-      if (alertBox) alertBox.style.display = "block";
-    } else {
-      if (activateBox) activateBox.style.display = "block";
-      if (alertBox) alertBox.style.display = "none";
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", applyProState);
-  setTimeout(applyProState, 600);
-</script>
-  
-  
-
-</body>
-</html>
+      document.querySelectorAll(".view").
